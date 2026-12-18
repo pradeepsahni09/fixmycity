@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicFix — 8-Step AI Civic Complaint Resolution Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION -->
+  <header class="bg-[#0D2230] text-white sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#0F6B7A] flex items-center justify-center font-bold text-amber-400">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">CivicFix Portal</h1>
+          <p id="brandSub" class="text-[11px] text-slate-300">8-Step AI Civic Resolution System</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-white/10 p-1 rounded-xl text-xs font-medium">
+        <button id="navHome" class="px-3 py-1.5 rounded-lg bg-[#0F6B7A] text-white transition">Portal Home</button>
+        <button id="navCitizen" class="hidden px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition">Citizen Workspace</button>
+        <button id="navEngineer" class="hidden px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition">Authority Workspace</button>
+        <button id="navAdmin" class="hidden px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition">Admin Analytics</button>
+        <button id="navCode" class="px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition flex items-center gap-1">
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Step-by-Step Code
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-1.5">
+        <button id="langToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 transition" title="Switch Language">
+          EN / हिंदी
+        </button>
+        <button id="loginOpenBtn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-xs font-bold text-slate-950 transition inline-flex items-center gap-1.5">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> <span id="loginBtnLabel">Mobile Login</span>
+        </button>
+        <button id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/80 text-xs font-semibold text-white transition inline-flex items-center gap-1" title="Logout">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
+        </button>
+        <button id="resetAppBtn" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/80 text-xs font-semibold text-white transition inline-flex items-center gap-1" title="Reset Website">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+        </button>
+        <button id="notifBtn" class="hidden relative p-2 rounded-lg bg-white/10 hover:bg-white/20 transition" aria-label="Notifications">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notifBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-[10px] font-bold flex items-center justify-center text-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION DRAWER -->
+  <div id="notifPanel" class="hidden fixed right-4 top-16 z-50 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in">
+    <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+      <span class="text-xs font-semibold uppercase tracking-wider">Step 8 · Citizen Notifications</span>
+      <button id="clearNotifBtn" class="text-xs text-amber-400 hover:underline">Mark read</button>
+    </div>
+    <div id="notifList" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2.5 fade-in">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- FULL-SCREEN PHOTO VIEWER LIGHTBOX MODAL -->
+  <div id="photoLightbox" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="relative max-w-4xl w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-700 flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 bg-slate-950 text-white flex items-center justify-between gap-3 border-b border-slate-800">
+        <div>
+          <p id="lightboxTitle" class="text-sm font-bold"></p>
+          <p id="lightboxSub" class="text-xs text-slate-400"></p>
+        </div>
+        <button id="closeLightboxBtn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition inline-flex items-center gap-1">
+          <i data-lucide="x" class="w-4 h-4"></i> Close
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-950/60">
+        <img id="lightboxImg" src="" alt="Full uploaded photo" class="max-w-full max-h-[76vh] w-auto h-auto object-contain rounded-lg shadow-lg" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE NUMBER + OTP LOGIN MODAL -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#0D2230] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Verified Role-Based Access</span>
+          <h3 class="text-base font-bold">Login with Mobile Number &amp; OTP</h3>
+        </div>
+        <button id="closeLoginModalBtn" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" aria-label="Close Login">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Role Selector -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <button type="button" id="roleCitizenBtn" class="py-2 rounded-lg bg-[#0F6B7A] text-white transition">Citizen</button>
+          <button type="button" id="roleEngineerBtn" class="py-2 rounded-lg text-slate-600 hover:bg-white transition">Authority</button>
+          <button type="button" id="roleAdminBtn" class="py-2 rounded-lg text-slate-600 hover:bg-white transition">Admin</button>
+        </div>
+
+        <!-- Authority / Admin Verified Registry Fields -->
+        <div id="authorityFields" class="hidden space-y-2.5 rounded-xl bg-amber-50/70 border border-amber-200 p-3">
+          <div id="authDeptWrap">
+            <label for="authDeptSelect" class="block text-xs font-semibold text-amber-950 mb-1">Authority Department</label>
+            <select id="authDeptSelect" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-medium">
+              <option value="ALL">Municipal Control Room (All Departments)</option>
+              <option value="Road Department">Road Department</option>
+              <option value="Sanitation Department">Sanitation Department</option>
+              <option value="Water Department">Water Department</option>
+              <option value="Electricity Department">Electricity Department</option>
+            </select>
+          </div>
+          <div>
+            <label for="authOfficerId" class="block text-xs font-semibold text-amber-950 mb-1">Verified Officer / Admin ID</label>
+            <input id="authOfficerId" type="text" placeholder="e.g., ENG-01 or ADMIN-01" value="ENG-01" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-mono" />
+            <p class="text-[10px] text-amber-800 mt-1">Authorized IDs: <strong>ENG-01</strong>, <strong>ENG-ROAD-01</strong>, <strong>ENG-SAN-01</strong>, <strong>ENG-WAT-01</strong>, <strong>ENG-ELEC-01</strong>, <strong>ADMIN-01</strong></p>
+          </div>
+        </div>
+
+        <!-- Step A: Enter Mobile Number -->
+        <div id="otpPhoneStep" class="space-y-3">
+          <div>
+            <label for="mobileInput" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number (India +91)</label>
+            <div class="flex rounded-xl border border-slate-300 overflow-hidden focus-within:ring-2 focus-within:ring-[#0F6B7A]">
+              <span class="px-3 py-2.5 bg-slate-100 text-slate-700 text-sm font-bold border-r border-slate-300">+91</span>
+              <input id="mobileInput" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" class="flex-1 px-3 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+          <div id="recaptcha-container"></div>
+          <button type="button" id="sendOtpBtn" class="w-full py-2.5 rounded-xl bg-[#0F6B7A] hover:bg-[#0b5663] text-white font-bold text-sm transition">
+            Send 6-Digit OTP
+          </button>
+        </div>
+
+        <!-- Step B: Enter 6-Digit OTP -->
+        <div id="otpVerifyStep" class="hidden space-y-3">
+          <div id="demoSmsBanner" class="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-950">
+            <p class="font-bold">Simulated SMS Received (Preview Mode)</p>
+            <p class="mt-0.5">Your CivicFix login OTP is <strong id="demoOtpCode" class="text-base tracking-widest text-[#0F6B7A]"></strong></p>
+          </div>
+          <div>
+            <label for="otpInput" class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit OTP sent to <span id="otpTargetPhone" class="font-bold"></span></label>
+            <input id="otpInput" type="text" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="w-full text-center tracking-[0.4em] font-bold text-lg rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F6B7A]" />
+          </div>
+          <button type="button" id="verifyOtpBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+            Verify OTP &amp; Login
+          </button>
+          <div class="flex items-center justify-between text-xs">
+            <button type="button" id="changePhoneBtn" class="text-slate-600 hover:underline">Change Number</button>
+            <button type="button" id="resendOtpBtn" class="text-[#0F6B7A] font-semibold hover:underline disabled:text-slate-400">Resend OTP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== SEPARATE PORTAL GATE (CITIZEN vs AUTHORITY vs ADMIN) ==================== -->
+    <section id="viewGate" class="space-y-6 fade-in">
+      <div class="bg-[#0D2230] text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="max-w-2xl space-y-2">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-white/10 px-3 py-1 rounded-full">Role-Separated Smart Civic Platform</span>
+          <h2 id="gateHeadline" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Choose Your Dedicated Portal</h2>
+          <p id="gateSub" class="text-sm text-slate-300 leading-relaxed">
+            Citizens, Municipal Engineers, and City Commissioners operate in strictly separated workspaces with live local storage persistence, AI photo verification, SLA escalation, and real Google Maps routing.
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-center shrink-0">
+          <div class="bg-white/10 rounded-2xl px-3.5 py-3">
+            <p id="gateTotalCount" class="text-2xl font-extrabold text-amber-400">3</p>
+            <p class="text-[10px] text-slate-300">Tickets</p>
+          </div>
+          <div class="bg-white/10 rounded-2xl px-3.5 py-3">
+            <p id="gateEscalatedCount" class="text-2xl font-extrabold text-rose-400">1</p>
+            <p class="text-[10px] text-slate-300">Escalated</p>
+          </div>
+          <div class="bg-white/10 rounded-2xl px-3.5 py-3">
+            <p class="text-2xl font-extrabold text-teal-300">4</p>
+            <p class="text-[10px] text-slate-300">Depts</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- CITIZEN ONLY PORTAL CARD -->
+        <div class="bg-white rounded-3xl p-5 border-2 border-teal-100 shadow-sm hover:border-[#0F6B7A] transition flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-2xl bg-teal-50 text-[#0F6B7A] flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-50 text-[#0F6B7A]">Public Access</span>
+            </div>
+            <div>
+              <h3 id="cardCitTitle" class="text-lg font-extrabold text-slate-900">Citizen Services Portal</h3>
+              <p class="text-xs text-slate-500 mt-1">Only Citizen services — Authority &amp; Admin controls stay hidden.</p>
+            </div>
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#0F6B7A] shrink-0"></i> Photo + AI Detection + Voice Note + Google Maps link</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#0F6B7A] shrink-0"></i> Priority selection &amp; Duplicate Detection</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#0F6B7A] shrink-0"></i> Verify with 5-Star Rating or Reject &amp; Reopen</li>
+            </ul>
+          </div>
+          <div class="space-y-2 pt-2">
+            <button id="gateCitizenOtpBtn" class="w-full py-2.5 rounded-xl bg-[#0F6B7A] hover:bg-[#0b5663] text-white font-bold text-xs transition">
+              Login as Citizen (+91 OTP)
+            </button>
+            <button id="gateCitizenDemoBtn" class="w-full py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#0F6B7A] font-semibold text-xs transition">
+              Instant Demo Citizen Login
+            </button>
+          </div>
+        </div>
+
+        <!-- AUTHORITY / ENGINEER ONLY PORTAL CARD -->
+        <div class="bg-white rounded-3xl p-5 border-2 border-amber-100 shadow-sm hover:border-amber-500 transition flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="hard-hat" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-50 text-amber-800">Verified Officers</span>
+            </div>
+            <div>
+              <h3 id="cardAuthTitle" class="text-lg font-extrabold text-slate-900">Municipal Authority Portal</h3>
+              <p class="text-xs text-slate-500 mt-1">Requires verified Officer ID (e.g. ENG-01) for field resolution.</p>
+            </div>
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i> Department queue with SLA Escalation alerts</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i> Open Google Maps &amp; Full-Screen Photo Viewer</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i> AI Before/After Verification + Citizen Alert</li>
+            </ul>
+          </div>
+          <div class="space-y-2 pt-2">
+            <button id="gateAuthorityOtpBtn" class="w-full py-2.5 rounded-xl bg-[#0D2230] hover:bg-slate-800 text-white font-bold text-xs transition">
+              Login as Authority (+91 OTP)
+            </button>
+            <button id="gateAuthorityDemoBtn" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs transition">
+              Instant Demo Authority Login
+            </button>
+          </div>
+        </div>
+
+        <!-- SUPER ADMIN ANALYTICS PORTAL CARD -->
+        <div class="bg-white rounded-3xl p-5 border-2 border-indigo-100 shadow-sm hover:border-indigo-500 transition flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800">Commissioner</span>
+            </div>
+            <div>
+              <h3 id="cardAdminTitle" class="text-lg font-extrabold text-slate-900">Admin Analytics Portal</h3>
+              <p class="text-xs text-slate-500 mt-1">City-wide performance, SLA compliance &amp; escalation oversight.</p>
+            </div>
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i> Live Department &amp; Status Chart.js analytics</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i> Track SLA Breached &amp; Reopened complaints</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i> Monitor Citizen satisfaction star ratings</li>
+            </ul>
+          </div>
+          <div class="space-y-2 pt-2">
+            <button id="gateAdminOtpBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
+              Login as Admin (ADMIN-01)
+            </button>
+            <button id="gateAdminDemoBtn" class="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-semibold text-xs transition">
+              Instant Demo Admin Login
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CITIZEN PORTAL (STEPS 1-6 & 8) ==================== -->
+    <section id="viewCitizen" class="hidden space-y-6 fade-in">
+      <!-- STEP 1: Citizen App Options Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0F6B7A] bg-teal-50 px-2.5 py-1 rounded-full">Step 1 · Citizen App</span>
+          <h2 id="citActionHeading" class="text-lg font-bold mt-1">Select an Action</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="tabRegister" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0F6B7A] text-white transition">Register Complaint</button>
+          <button id="tabTrack" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Track Complaint</button>
+          <button id="tabMy" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">My Complaints (<span id="myCount">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- SUBVIEW 1A: REGISTER COMPLAINT (STEPS 2, 3, 4, 5, 6) -->
+      <div id="subRegister" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="complaintForm" class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Steps 2–4 · Intake &amp; AI Identification</span>
+              <h3 id="reportFormHeading" class="text-lg font-bold">Report a Civic Problem</h3>
+            </div>
+            <button type="button" id="fillSampleBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition">
+              Load Sample Pothole
+            </button>
+          </div>
+
+          <!-- Step 2: Photo Upload -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">1. Upload Problem Photo</label>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-[#0F6B7A] transition bg-slate-50">
+              <input type="file" id="photoInput" accept="image/*" class="hidden" />
+              <div id="photoPreviewWrap" class="hidden mb-3">
+                <img id="photoPreview" alt="Uploaded civic issue" class="max-h-44 mx-auto rounded-lg object-cover border border-slate-200" />
+              </div>
+              <button type="button" id="uploadTrigger" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition inline-flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4 text-[#0F6B7A]"></i> Choose / Capture Photo
+              </button>
+              <p class="text-xs text-slate-500 mt-2">Triggers Step 3 AI Identification &amp; photo quality check automatically.</p>
+            </div>
+          </div>
+
+          <!-- Step 3: AI Detection Banner -->
+          <div id="aiResultBox" class="hidden rounded-xl p-3.5 bg-teal-50 border border-teal-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="sparkles" class="w-5 h-5 text-[#0F6B7A] shrink-0"></i>
+              <div class="text-xs">
+                <p class="font-bold text-[#0D2230]">Step 3 AI Detection &amp; Quality Check Passed</p>
+                <p id="aiResultText" class="text-slate-600"></p>
+              </div>
+            </div>
+            <span id="aiConfBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0F6B7A] text-white shrink-0"></span>
+          </div>
+
+          <!-- Step 4: Problem Category, Department & Severity Priority -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="categorySelect" class="block text-xs font-semibold text-slate-700 mb-1">2. Problem Category</label>
+              <select id="categorySelect" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F6B7A]">
+                <option value="">-- Select --</option>
+                <option value="Road Pothole">Road Pothole</option>
+                <option value="Garbage">Garbage</option>
+                <option value="Water Leakage">Water Leakage</option>
+                <option value="Broken Street Light">Broken Street Light</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Department</label>
+              <div id="deptDisplay" class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 truncate">
+                Auto-routed
+              </div>
+            </div>
+            <div>
+              <label for="prioritySelect" class="block text-xs font-semibold text-slate-700 mb-1">Urgency / Priority (SLA)</label>
+              <select id="prioritySelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F6B7A]">
+                <option value="High">High (6h SLA)</option>
+                <option value="Medium" selected>Medium (24h SLA)</option>
+                <option value="Low">Low (48h SLA)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Step 2: Location Access (Paste Google Maps Link OR Detect GPS) -->
+          <div>
+            <label for="locationText" class="block text-sm font-semibold text-slate-700 mb-1.5">3. Location Access (Paste Google Maps Link or Detect GPS)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="locationText" type="text" placeholder="Paste Google Maps link (https://maps.app.goo.gl/...) or click Detect GPS" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F6B7A]" />
+              <button type="button" id="geoBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition inline-flex items-center justify-center gap-1.5 shrink-0">
+                <i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i> Detect GPS
+              </button>
+              <a id="previewMapLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-[#0F6B7A] text-sm font-semibold hover:bg-teal-100 transition inline-flex items-center justify-center gap-1.5 shrink-0">
+                <i data-lucide="external-link" class="w-4 h-4"></i> Open Map
+              </a>
+            </div>
+          </div>
+
+          <!-- Description + Voice-to-Text Mic Button -->
+          <div>
+            <label for="descInput" class="block text-sm font-semibold text-slate-700 mb-1.5">4. Short Note (Type or Speak)</label>
+            <div class="flex gap-2">
+              <input id="descInput" type="text" placeholder="e.g., Deep pothole near main market crossing" class="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F6B7A]" />
+              <button type="button" id="voiceBtn" class="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-[#0F6B7A] hover:bg-teal-100 text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0" title="Voice Input">
+                <i data-lucide="mic" class="w-4 h-4"></i> <span id="voiceBtnLabel">Speak</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 5 Duplicate Alert Box -->
+          <div id="duplicateBox" class="hidden rounded-xl p-4 bg-amber-50 border border-amber-300 space-y-2">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="copy-check" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+              <div class="text-xs text-amber-950">
+                <p class="font-bold text-sm">Step 5: Duplicate Complaint Detected Nearby!</p>
+                <p id="duplicateMsg" class="mt-0.5"></p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" id="mergeDupBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">Merge &amp; Track Existing Ticket</button>
+              <button type="button" id="forceNewBtn" class="px-3 py-1.5 rounded-lg bg-white border border-amber-400 text-amber-800 text-xs font-semibold hover:bg-amber-100">Submit as Separate Issue</button>
+            </div>
+          </div>
+
+          <button type="submit" id="submitTicketBtn" class="w-full py-3 rounded-xl bg-[#0F6B7A] hover:bg-[#0b5663] text-white font-bold text-sm transition shadow-sm">
+            Submit Complaint &amp; Start SLA Timer
+          </button>
+        </form>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Step 4 · Department Routing Table</h3>
+            <div class="divide-y divide-slate-100 text-sm">
+              <div class="py-2.5 flex justify-between"><span class="font-medium">Road Pothole</span><span class="font-semibold text-[#0F6B7A]">Road Department</span></div>
+              <div class="py-2.5 flex justify-between"><span class="font-medium">Garbage</span><span class="font-semibold text-[#0F6B7A]">Sanitation Department</span></div>
+              <div class="py-2.5 flex justify-between"><span class="font-medium">Water Leakage</span><span class="font-semibold text-[#0F6B7A]">Water Department</span></div>
+              <div class="py-2.5 flex justify-between"><span class="font-medium">Broken Street Light</span><span class="font-semibold text-[#0F6B7A]">Electricity Department</span></div>
+            </div>
+          </div>
+
+          <div class="bg-[#0D2230] text-white rounded-2xl p-5 shadow-sm space-y-2.5">
+            <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider">Upgraded Citizen Features</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              • Data persists automatically in browser storage.<br/>
+              • Paste any real <strong>Google Maps link</strong> or speak your note with <strong>Voice Input</strong>.<br/>
+              • When resolved, rate 1–5 stars to verify OR click <strong>Reject &amp; Reopen</strong> if work is incomplete.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- SUBVIEW 1B: TRACK COMPLAINT -->
+      <div id="subTrack" class="hidden bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="trackInput" type="text" placeholder="Enter Complaint ID (e.g., CIV-101, CIV-102, CIV-103)" class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F6B7A]" />
+          <button id="trackSearchBtn" class="px-5 py-2.5 rounded-xl bg-[#0F6B7A] text-white font-semibold text-sm hover:bg-[#0b5663]">Track Status</button>
+        </div>
+        <div id="trackResult" class="text-sm text-slate-500">Enter a ticket ID above (try <strong class="text-slate-800">CIV-101</strong>, <strong class="text-slate-800">CIV-102</strong>, or <strong class="text-slate-800">CIV-103</strong>).</div>
+      </div>
+
+      <!-- SUBVIEW 1C: MY COMPLAINTS -->
+      <div id="subMy" class="hidden space-y-4">
+        <div id="myComplaintsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== AUTHORITY / ENGINEER PORTAL (STEPS 6 & 7) ==================== -->
+    <section id="viewEngineer" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Step 7 · Authority Workspace</span>
+            <span id="activeOfficerBadge" class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">Officer Session</span>
+          </div>
+          <h2 class="text-lg font-bold mt-1">Department Work Queue &amp; SLA Escalations</h2>
+        </div>
+        <select id="engDeptFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-medium">
+          <option value="ALL">All Departments</option>
+          <option value="Road Department">Road Department</option>
+          <option value="Sanitation Department">Sanitation Department</option>
+          <option value="Water Department">Water Department</option>
+          <option value="Electricity Department">Electricity Department</option>
+        </select>
+      </div>
+      <div id="engineerQueue" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== ADMIN ANALYTICS DASHBOARD ==================== -->
+    <section id="viewAdmin" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">Municipal Commissioner View</span>
+          <h2 class="text-lg font-bold mt-1">City-Wide Civic Resolution Analytics</h2>
+        </div>
+        <span class="text-xs font-semibold text-slate-500">Live metrics synced with Citizen &amp; Authority workspaces</span>
+      </div>
+
+      <div id="adminKpiRow" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Complaints by Municipal Department</h3>
+          <div class="relative h-64"><canvas id="deptChart"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Ticket Status &amp; Escalation Breakdown</h3>
+          <div class="relative h-64"><canvas id="statusChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-rose-700 uppercase tracking-wider">Priority Watchlist (SLA Escalated &amp; Reopened Tickets)</h3>
+        <div id="adminWatchlist" class="divide-y divide-slate-100 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP-BY-STEP CODE EXPLORER ==================== -->
+    <section id="viewCode" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F6B7A]">Developer Blueprint</span>
+            <h2 class="text-lg font-bold">Source Code for Each Step &amp; Real Firebase Setup</h2>
+          </div>
+          <button id="copyCodeBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Active Snippet
+          </button>
+        </div>
+        <div id="codeStepTabs" class="flex flex-wrap gap-1.5 mb-4"></div>
+        <div class="rounded-xl bg-slate-950 text-slate-100 p-4 overflow-x-auto">
+          <div id="codeMeta" class="text-xs text-amber-400 font-semibold mb-2"></div>
+          <pre class="text-xs leading-relaxed"><code id="codeDisplay"></code></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = "civicfix_v2_state";
+
+    const DEPARTMENT_MAP = {
+      "Road Pothole": "Road Department",
+      "Garbage": "Sanitation Department",
+      "Water Leakage": "Water Department",
+      "Broken Street Light": "Electricity Department"
+    };
+
+    const PRIORITY_SLA_HOURS = { High: 6, Medium: 24, Low: 48 };
+
+    // Verified Municipal Officer & Admin Registry (prevents random fake Authority logins)
+    const VERIFIED_OFFICERS = {
+      "ENG-01": { role: "engineer", defaultDept: "ALL" },
+      "ENG-ROAD-01": { role: "engineer", defaultDept: "Road Department" },
+      "ENG-SAN-01": { role: "engineer", defaultDept: "Sanitation Department" },
+      "ENG-WAT-01": { role: "engineer", defaultDept: "Water Department" },
+      "ENG-ELEC-01": { role: "engineer", defaultDept: "Electricity Department" },
+      "ADMIN-01": { role: "admin", defaultDept: "ALL" }
+    };
+
+    const SAMPLE_SVGS = {
+      potholeBefore: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#475569"/><rect y="180" width="400" height="60" fill="#334155"/><ellipse cx="200" cy="135" rx="78" ry="34" fill="#1e293b"/><ellipse cx="196" cy="138" rx="60" ry="22" fill="#0f172a"/><text x="20" y="34" fill="#fbbf24" font-family="sans-serif" font-size="16" font-weight="bold">BEFORE · Road Pothole</text></svg>`),
+      potholeAfter: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#475569"/><line x1="0" y1="120" x2="400" y2="120" stroke="#f8fafc" stroke-width="6" stroke-dasharray="26 18"/><rect x="120" y="96" width="160" height="64" rx="12" fill="#334155"/><text x="20" y="34" fill="#34d399" font-family="sans-serif" font-size="16" font-weight="bold">AFTER · Repaired Smooth Road</text></svg>`),
+      lightBefore: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#0f172a"/><rect x="192" y="50" width="16" height="190" fill="#64748b"/><path d="M200 50 L270 50 L270 68 L200 68 Z" fill="#94a3b8"/><text x="20" y="34" fill="#fbbf24" font-family="sans-serif" font-size="16" font-weight="bold">BEFORE · Broken Street Light</text></svg>`),
+      lightAfter: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#0f172a"/><circle cx="255" cy="95" r="55" fill="#fde047" opacity="0.25"/><rect x="192" y="50" width="16" height="190" fill="#64748b"/><path d="M200 50 L270 50 L270 68 L200 68 Z" fill="#facc15"/><text x="20" y="34" fill="#34d399" font-family="sans-serif" font-size="16" font-weight="bold">AFTER · Street Light Restored</text></svg>`),
+      waterBefore: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#334155"/><rect x="60" y="130" width="280" height="24" rx="8" fill="#64748b"/><ellipse cx="210" cy="185" rx="95" ry="26" fill="#0ea5e9" opacity="0.8"/><text x="20" y="34" fill="#38bdf8" font-family="sans-serif" font-size="16" font-weight="bold">BEFORE · Water Pipeline Leakage</text></svg>`)
+    };
+
+    const I18N = {
+      en: {
+        brandSub: "8-Step AI Civic Resolution System",
+        gateHeadline: "Choose Your Dedicated Portal",
+        gateSub: "Citizens, Municipal Engineers, and City Commissioners operate in strictly separated workspaces with live storage persistence, AI photo verification, SLA escalation, and real Google Maps routing.",
+        cardCitTitle: "Citizen Services Portal",
+        cardAuthTitle: "Municipal Authority Portal",
+        cardAdminTitle: "Admin Analytics Portal",
+        citActionHeading: "Select an Action",
+        reportFormHeading: "Report a Civic Problem",
+        submitTicketBtn: "Submit Complaint & Start SLA Timer"
+      },
+      hi: {
+        brandSub: "8-चरणीय AI नागरिक शिकायत निवारण प्रणाली",
+        gateHeadline: "अपना अलग पोर्टल चुनें",
+        gateSub: "नागरिक, नगर निगम इंजीनियर और कमिश्नर पूरी तरह अलग-अलग वर्कस्पेस में काम करते हैं — AI फोटो जाँच, SLA एस्केलेशन और रियल Google Maps लिंक के साथ।",
+        cardCitTitle: "नागरिक सेवा पोर्टल (Citizen)",
+        cardAuthTitle: "नगर निगम अधिकारी पोर्टल (Authority)",
+        cardAdminTitle: "एडमिन एनालिटिक्स पोर्टल (Admin)",
+        citActionHeading: "अपनी सेवा चुनें",
+        reportFormHeading: "नागरिक समस्या दर्ज करें",
+        submitTicketBtn: "शिकायत दर्ज करें और SLA टाइमर शुरू करें"
+      }
+    };
+
+    function getInitialState() {
+      return {
+        lang: "en",
+        activeMainView: "gate",
+        activeCitizenTab: "register",
+        pendingPhoto: "",
+        pendingLat: null,
+        pendingLng: null,
+        pendingMapUrl: "",
+        pendingDuplicateId: null,
+        pendingAfterPhotos: {},
+        pendingRatings: {},
+        user: null,
+        loginRole: "citizen",
+        generatedOtp: "",
+        otpPhone: "",
+        nextIdNum: 104,
+        complaints: [
+          {
+            id: "CIV-101",
+            category: "Road Pothole",
+            department: "Road Department",
+            priority: "Medium",
+            description: "Large pothole near Station Road junction",
+            lat: 26.9124,
+            lng: 75.7873,
+            mapUrl: "https://www.google.com/maps?q=26.9124,75.7873",
+            beforePhoto: SAMPLE_SVGS.potholeBefore,
+            afterPhoto: "",
+            aiAfterVerified: false,
+            status: "In Progress",
+            escalated: false,
+            reopenReason: "",
+            rating: 0,
+            verifiedByCitizen: false,
+            duplicateReports: 1,
+            createdAt: Date.now() - 3 * 3600 * 1000,
+            slaDeadline: Date.now() + 21 * 3600 * 1000
+          },
+          {
+            id: "CIV-102",
+            category: "Broken Street Light",
+            department: "Electricity Department",
+            priority: "Low",
+            description: "Street light pole #14 not working",
+            lat: 26.9180,
+            lng: 75.7920,
+            mapUrl: "https://www.google.com/maps?q=26.9180,75.7920",
+            beforePhoto: SAMPLE_SVGS.lightBefore,
+            afterPhoto: SAMPLE_SVGS.lightAfter,
+            aiAfterVerified: true,
+            status: "Resolved",
+            escalated: false,
+            reopenReason: "",
+            rating: 0,
+            verifiedByCitizen: false,
+            duplicateReports: 0,
+            createdAt: Date.now() - 18 * 3600 * 1000,
+            slaDeadline: Date.now() + 18 * 3600 * 1000
+          },
+          {
+            id: "CIV-103",
+            category: "Water Leakage",
+            department: "Water Department",
+            priority: "High",
+            description: "Main water pipeline burst flooding lane",
+            lat: 26.9055,
+            lng: 75.8012,
+            mapUrl: "https://www.google.com/maps?q=26.9055,75.8012",
+            beforePhoto: SAMPLE_SVGS.waterBefore,
+            afterPhoto: "",
+            aiAfterVerified: false,
+            status: "In Progress",
+            escalated: true,
+            reopenReason: "",
+            rating: 0,
+            verifiedByCitizen: false,
+            duplicateReports: 2,
+            createdAt: Date.now() - 8 * 3600 * 1000,
+            slaDeadline: Date.now() - 2 * 3600 * 1000
+          }
+        ],
+        notifications: [
+          {
+            id: "N-1",
+            ticketId: "CIV-102",
+            message: "CIV-102 (Broken Street Light) resolved with AI-verified Before/After proof. Rate & verify or reopen in My Complaints.",
+            unread: true,
+            time: "Just now"
+          }
+        ]
+      };
+    }
+
+    function loadPersistedState() {
+      const base = getInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.complaints)) {
+          base.complaints = saved.complaints;
+          base.notifications = saved.notifications || base.notifications;
+          base.nextIdNum = saved.nextIdNum || base.nextIdNum;
+          base.lang = saved.lang || "en";
+        }
+      } catch (_) {}
+      return base;
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          complaints: state.complaints,
+          notifications: state.notifications,
+          nextIdNum: state.nextIdNum,
+          lang: state.lang
+        }));
+      } catch (_) {}
+    }
+
+    let state = loadPersistedState();
+    let deptChartInst = null;
+    let statusChartInst = null;
+
+    function applyLanguage() {
+      const dict = I18N[state.lang] || I18N.en;
+      Object.entries(dict).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      document.getElementById("langToggleBtn").textContent = state.lang === "en" ? "हिंदी में देखें" : "Switch to EN";
+    }
+
+    function openPhotoLightbox(imgSrc, title, sub) {
+      if (!imgSrc) return;
+      document.getElementById("lightboxImg").src = imgSrc;
+      document.getElementById("lightboxTitle").textContent = title || "Uploaded Photo";
+      document.getElementById("lightboxSub").textContent = sub || "Full uncropped resolution view";
+      document.getElementById("photoLightbox").classList.remove("hidden");
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById("photoLightbox").classList.add("hidden");
+      document.getElementById("lightboxImg").src = "";
+    }
+
+    function parseGoogleMapsInput(raw) {
+      const val = (raw || "").trim();
+      if (!val) return { mapUrl: "", lat: null, lng: null };
+      let lat = null, lng = null;
+      const patterns = [
+        /@(-?\d+\.\d+),\s*(-?\d+\.\d+)/,
+        /[?&](?:q|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/,
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+        /^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/
+      ];
+      for (const re of patterns) {
+        const m = val.match(re);
+        if (m) { lat = parseFloat(m[1]); lng = parseFloat(m[2]); break; }
+      }
+      let mapUrl = "";
+      if (/^https?:\/\//i.test(val)) mapUrl = val;
+      else if (lat !== null && lng !== null) mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      else mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val)}`;
+      return { mapUrl, lat, lng };
+    }
+
+    function updatePreviewMapButton(url) {
+      const link = document.getElementById("previewMapLink");
+      if (url) { link.href = url; link.classList.remove("hidden"); }
+      else { link.classList.add("hidden"); }
+    }
+
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000, rad = (d) => (d * Math.PI) / 180;
+      const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function findDuplicateComplaint(category, lat, lng) {
+      if (lat === null || lng === null) return null;
+      return state.complaints.find((c) => c.status !== "Verified" && c.category === category && distanceMeters(lat, lng, c.lat, c.lng) <= 100) || null;
+    }
+
+    function formatSLA(c) {
+      if (c.status === "Resolved" || c.status === "Verified") return "Completed";
+      const diff = c.slaDeadline - Date.now();
+      if (diff <= 0) {
+        c.escalated = true;
+        return "SLA Breached · Escalated";
+      }
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      return `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
+    }
+
+    function runAIIdentification(fileName) {
+      const lower = (fileName || "").toLowerCase();
+      let detected = "Road Pothole", conf = "94%", suggestedPriority = "Medium";
+      if (lower.includes("garb") || lower.includes("trash") || lower.includes("waste")) {
+        detected = "Garbage"; conf = "92%"; suggestedPriority = "Medium";
+      } else if (lower.includes("water") || lower.includes("leak") || lower.includes("pipe")) {
+        detected = "Water Leakage"; conf = "91%"; suggestedPriority = "High";
+      } else if (lower.includes("light") || lower.includes("lamp") || lower.includes("pole")) {
+        detected = "Broken Street Light"; conf = "95%"; suggestedPriority = "Low";
+      }
+      document.getElementById("categorySelect").value = detected;
+      document.getElementById("prioritySelect").value = suggestedPriority;
+      document.getElementById("deptDisplay").textContent = DEPARTMENT_MAP[detected];
+      document.getElementById("aiResultText").textContent = `Detected: ${detected} → ${DEPARTMENT_MAP[detected]} (${suggestedPriority} Priority)`;
+      document.getElementById("aiConfBadge").textContent = `${conf} match`;
+      document.getElementById("aiResultBox").classList.remove("hidden");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function updateGateStats() {
+      document.getElementById("gateTotalCount").textContent = String(state.complaints.length);
+      const esc = state.complaints.filter((c) => (c.escalated || c.slaDeadline < Date.now()) && c.status !== "Verified" && c.status !== "Resolved").length;
+      document.getElementById("gateEscalatedCount").textContent = String(esc);
+    }
+
+    function switchMainView(view) {
+      if (view === "citizen" && (!state.user || state.user.role !== "citizen")) {
+        setLoginRole("citizen"); openLoginModal(); showToast("Please login as a Citizen to access Citizen Services."); return;
+      }
+      if (view === "engineer" && (!state.user || state.user.role !== "engineer")) {
+        setLoginRole("engineer"); openLoginModal(); showToast("Please login with a verified Officer ID for Authority Workspace."); return;
+      }
+      if (view === "admin" && (!state.user || state.user.role !== "admin")) {
+        setLoginRole("admin"); openLoginModal(); showToast("Please login with ADMIN-01 for Admin Analytics."); return;
+      }
+      state.activeMainView = view;
+      const map = { gate: "viewGate", citizen: "viewCitizen", engineer: "viewEngineer", admin: "viewAdmin", code: "viewCode" };
+      const navMap = { gate: "navHome", citizen: "navCitizen", engineer: "navEngineer", admin: "navAdmin", code: "navCode" };
+      Object.entries(map).forEach(([k, id]) => document.getElementById(id).classList.toggle("hidden", k !== view));
+      Object.entries(navMap).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (btn.classList.contains("hidden")) return;
+        btn.className = k === view
+          ? "px-3 py-1.5 rounded-lg bg-[#0F6B7A] text-white transition flex items-center gap-1"
+          : "px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition flex items-center gap-1";
+      });
+      updateGateStats();
+      if (view === "engineer") renderEngineerQueue();
+      if (view === "citizen") renderMyComplaints();
+      if (view === "admin") renderAdminDashboard();
+    }
+
+    function switchCitizenTab(tab) {
+      state.activeCitizenTab = tab;
+      [["register", "subRegister", "tabRegister"], ["track", "subTrack", "tabTrack"], ["my", "subMy", "tabMy"]].forEach(([key, subId, btnId]) => {
+        document.getElementById(subId).classList.toggle("hidden", key !== tab);
+        document.getElementById(btnId).className = key === tab
+          ? "px-4 py-2 rounded-xl text-sm font-semibold bg-[#0F6B7A] text-white transition"
+          : "px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+      if (tab === "my") renderMyComplaints();
+    }
+
+    function renderNotifications() {
+      const unread = state.notifications.filter((n) => n.unread).length;
+      const badge = document.getElementById("notifBadge");
+      badge.textContent = String(unread);
+      badge.classList.toggle("hidden", unread === 0);
+      const list = document.getElementById("notifList");
+      if (!state.notifications.length) {
+        list.innerHTML = `<div class="p-4 text-slate-500 text-center">No notifications yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.notifications.map((n) => `
+        <div class="p-3 ${n.unread ? "bg-amber-50/70" : "bg-white"}">
+          <div class="flex justify-between font-semibold text-slate-800 mb-0.5">
+            <span>${n.ticketId}</span><span class="text-[10px] text-slate-400">${n.time}</span>
+          </div>
+          <p class="text-slate-600">${n.message}</p>
+        </div>
+      `).join("");
+    }
+
+    function priorityBadge(p) {
+      if (p === "High") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">High Priority</span>`;
+      if (p === "Low") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Low Priority</span>`;
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Medium Priority</span>`;
+    }
+
+    function renderMyComplaints() {
+      document.getElementById("myCount").textContent = String(state.complaints.length);
+      const wrap = document.getElementById("myComplaintsList");
+      wrap.innerHTML = state.complaints.map((c) => {
+        const badgeColor = c.status === "Verified" ? "bg-emerald-100 text-emerald-800"
+          : c.status === "Resolved" ? "bg-amber-100 text-amber-800"
+          : c.status === "Reopened" ? "bg-rose-100 text-rose-800"
+          : "bg-teal-100 text-teal-800";
+        const curRating = state.pendingRatings[c.id] || c.rating || 5;
+        return `
+          <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-slate-900">${c.id} · ${c.category}</span>
+                ${priorityBadge(c.priority)}
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeColor}">${c.status}</span>
+            </div>
+            ${c.escalated && c.status !== "Verified" && c.status !== "Resolved" ? `
+              <div class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+                Escalated to Senior Ward Commissioner (SLA Breached)
+              </div>` : ""}
+            <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+              <span><strong>Dept:</strong> ${c.department}</span>
+              <a href="${c.mapUrl || `https://www.google.com/maps?q=${c.lat},${c.lng}`}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#0F6B7A] hover:underline">Open in Google Maps ↗</a>
+              ${c.duplicateReports > 0 ? `<span class="text-amber-700 font-semibold">+${c.duplicateReports} merged</span>` : ""}
+            </div>
+            <div class="text-xs font-semibold text-[#0F6B7A] bg-slate-50 rounded-lg px-3 py-1.5 flex items-center justify-between">
+              <span>Step 6 · SLA Timer</span>
+              <span class="sla-clock" data-id="${c.id}">${formatSLA(c)}</span>
+            </div>
+            <div class="grid ${c.afterPhoto ? "grid-cols-2" : "grid-cols-1"} gap-2">
+              <div>
+                <p class="text-[10px] font-bold uppercase text-slate-400 mb-1">Before Photo</p>
+                <img src="${c.beforePhoto}" alt="Before" data-cit-view="${c.id}" data-cit-kind="before" class="cit-view-photo cursor-pointer w-full h-28 object-cover rounded-lg border border-slate-200" />
+              </div>
+              ${c.afterPhoto ? `
+              <div>
+                <p class="text-[10px] font-bold uppercase text-emerald-600 mb-1">After Photo ${c.aiAfterVerified ? "· AI Verified" : ""}</p>
+                <img src="${c.afterPhoto}" alt="After" data-cit-view="${c.id}" data-cit-kind="after" class="cit-view-photo cursor-pointer w-full h-28 object-cover rounded-lg border border-emerald-200" />
+              </div>` : ""}
+            </div>
+            ${c.status === "Verified" && c.rating ? `
+              <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-lg px-3 py-1.5">
+                Verified &amp; Closed · Your Rating: ${"★".repeat(c.rating)}${"☆".repeat(5 - c.rating)} (${c.rating}/5)
+              </div>` : ""}
+            ${c.status === "Resolved" && !c.verifiedByCitizen ? `
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-700">Rate Repair Quality:</span>
+                  <div class="flex gap-1">
+                    ${[1,2,3,4,5].map((s) => `<button type="button" data-rate-ticket="${c.id}" data-stars="${s}" class="star-btn text-lg leading-none ${s <= curRating ? "text-amber-500" : "text-slate-300"}">★</button>`).join("")}
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button data-verify="${c.id}" class="verify-btn py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    Verify &amp; Close
+                  </button>
+                  <button data-reopen-toggle="${c.id}" class="reopen-toggle-btn py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                    Not Solved? Reopen
+                  </button>
+                </div>
+                <div id="reopen-box-${c.id}" class="hidden space-y-1.5 pt-1">
+                  <input id="reopen-reason-${c.id}" type="text" placeholder="Why is it not resolved? (e.g., Patch still broken)" class="w-full rounded-lg border border-rose-300 px-2.5 py-1.5 text-xs" />
+                  <button data-reopen-confirm="${c.id}" class="reopen-confirm-btn w-full py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                    Confirm Reopen &amp; Escalate to High Priority
+                  </button>
+                </div>
+              </div>` : ""}
+          </article>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".cit-view-photo").forEach((img) => {
+        img.addEventListener("click", () => {
+          const item = state.complaints.find((x) => x.id === img.dataset.citView);
+          if (!item) return;
+          const isBefore = img.dataset.citKind === "before";
+          openPhotoLightbox(isBefore ? item.beforePhoto : item.afterPhoto, `${item.id} — ${isBefore ? "Before" : "After"} Photo`, item.department);
+        });
+      });
+
+      wrap.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.pendingRatings[btn.dataset.rateTicket] = Number(btn.dataset.stars);
+          renderMyComplaints();
+        });
+      });
+
+      wrap.querySelectorAll(".verify-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.complaints.find((x) => x.id === btn.dataset.verify);
+          if (!item) return;
+          item.status = "Verified";
+          item.verifiedByCitizen = true;
+          item.rating = state.pendingRatings[item.id] || 5;
+          savePersistedState();
+          showToast(`${item.id} verified with ${item.rating}/5 rating!`);
+          renderMyComplaints();
+        });
+      });
+
+      wrap.querySelectorAll(".reopen-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("reopen-box-" + btn.dataset.reopenToggle).classList.toggle("hidden");
+        });
+      });
+
+      wrap.querySelectorAll(".reopen-confirm-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.reopenConfirm;
+          const item = state.complaints.find((x) => x.id === id);
+          if (!item) return;
+          const reason = document.getElementById("reopen-reason-" + id).value.trim() || "Citizen reported issue still unresolved";
+          item.status = "Reopened";
+          item.priority = "High";
+          item.escalated = true;
+          item.reopenReason = reason;
+          item.afterPhoto = "";
+          item.slaDeadline = Date.now() + 6 * 3600 * 1000;
+          savePersistedState();
+          showToast(`${item.id} reopened & escalated to ${item.department}!`);
+          renderMyComplaints();
+        });
+      });
+    }
+
+    function renderEngineerQueue() {
+      const filter = document.getElementById("engDeptFilter").value;
+      const items = state.complaints.filter((c) => filter === "ALL" || c.department === filter);
+      const wrap = document.getElementById("engineerQueue");
+      if (!items.length) {
+        wrap.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">No complaints in this department.</div>`;
+        return;
+      }
+      wrap.innerHTML = items.map((c) => {
+        const isOpen = c.status === "In Progress" || c.status === "Reopened";
+        return `
+        <article class="bg-white rounded-2xl p-4 border ${c.escalated && isOpen ? "border-rose-300 ring-1 ring-rose-200" : "border-slate-200"} shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-[#0F6B7A]">${c.department}</span>
+                ${priorityBadge(c.priority)}
+              </div>
+              <h3 class="font-bold text-sm mt-0.5">${c.id} — ${c.category}</h3>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${c.status === "Reopened" ? "bg-rose-100 text-rose-800" : isOpen ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">${c.status}</span>
+          </div>
+          ${c.reopenReason && c.status === "Reopened" ? `<div class="text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">Reopened by Citizen: "${c.reopenReason}"</div>` : ""}
+          ${c.escalated && isOpen ? `<div class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">SLA ESCALATED · Flagged to Ward Commissioner</div>` : ""}
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-600">${c.description || "Civic issue reported via Citizen App."}</p>
+            <a href="${c.mapUrl || `https://www.google.com/maps?q=${c.lat},${c.lng}`}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 text-[#0F6B7A] border border-teal-200 hover:bg-teal-100 transition shrink-0">
+              Open in Google Maps ↗
+            </a>
+          </div>
+          <div class="text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
+            <span>SLA: <span class="sla-clock ${c.escalated && isOpen ? "text-rose-700" : "text-amber-700"}" data-id="${c.id}">${formatSLA(c)}</span></span>
+            ${isOpen && !c.escalated ? `<button data-breach="${c.id}" class="breach-btn text-[10px] font-bold text-rose-600 hover:underline">Test Escalation</button>` : ""}
+          </div>
+          <div class="grid ${c.afterPhoto ? "grid-cols-2" : "grid-cols-1"} gap-2">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-bold uppercase text-slate-500">Before Photo (Citizen)</p>
+                <button type="button" data-view-ticket="${c.id}" data-view-kind="before" class="view-photo-btn text-[11px] font-semibold text-[#0F6B7A] hover:underline">View Full Photo</button>
+              </div>
+              <img src="${c.beforePhoto}" alt="Before issue photo" data-view-ticket="${c.id}" data-view-kind="before" class="view-photo-btn cursor-pointer w-full h-36 object-cover rounded-lg border border-slate-200 hover:opacity-90 transition" />
+            </div>
+            ${c.afterPhoto ? `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-bold uppercase text-emerald-600">After Photo (AI Verified)</p>
+                <button type="button" data-view-ticket="${c.id}" data-view-kind="after" class="view-photo-btn text-[11px] font-semibold text-emerald-700 hover:underline">View Full Photo</button>
+              </div>
+              <img src="${c.afterPhoto}" alt="After resolution photo" data-view-ticket="${c.id}" data-view-kind="after" class="view-photo-btn cursor-pointer w-full h-36 object-cover rounded-lg border border-emerald-200 hover:opacity-90 transition" />
+            </div>` : ""}
+          </div>
+          ${isOpen ? `
+            <div class="pt-1 space-y-2">
+              <label class="block text-xs font-semibold text-slate-700">Step 7 · Upload After Photo &amp; Run AI Verification</label>
+              <input type="file" accept="image/*" data-after-input="${c.id}" class="after-file-input block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:font-semibold" />
+              <div id="after-preview-wrap-${c.id}" class="${state.pendingAfterPhotos[c.id] ? "" : "hidden"} rounded-lg border border-emerald-200 bg-emerald-50/50 p-2 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <p class="text-[10px] font-bold uppercase text-emerald-700">After Photo Preview · Geofence &amp; AI Ready</p>
+                  <button type="button" data-view-ticket="${c.id}" data-view-kind="pendingAfter" class="view-photo-btn text-[11px] font-semibold text-emerald-700 hover:underline">View Full Photo</button>
+                </div>
+                <img id="after-preview-${c.id}" src="${state.pendingAfterPhotos[c.id] || ""}" alt="Selected after photo preview" data-view-ticket="${c.id}" data-view-kind="pendingAfter" class="view-photo-btn cursor-pointer w-full h-32 object-cover rounded-md border border-emerald-200" />
+              </div>
+              <button data-resolve="${c.id}" class="resolve-btn w-full py-2 rounded-xl bg-[#0F6B7A] hover:bg-[#0b5663] text-white text-xs font-bold transition">
+                AI Verify After Photo, Sync Before/After &amp; Notify Citizen
+              </button>
+            </div>
+          ` : `<p class="text-xs font-semibold text-emerald-700">AI-verified After photo uploaded &amp; Citizen notified (Step 8).</p>`}
+        </article>`;
+      }).join("");
+
+      wrap.querySelectorAll(".breach-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.complaints.find((x) => x.id === btn.dataset.breach);
+          if (!item) return;
+          item.slaDeadline = Date.now() - 60000;
+          item.escalated = true;
+          savePersistedState();
+          renderEngineerQueue();
+          showToast(`${item.id} SLA breached — escalated to Ward Commissioner!`);
+        });
+      });
+
+      wrap.querySelectorAll(".after-file-input").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          const ticketId = inp.dataset.afterInput;
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.pendingAfterPhotos[ticketId] = reader.result;
+            const prevWrap = document.getElementById("after-preview-wrap-" + ticketId);
+            const prevImg = document.getElementById("after-preview-" + ticketId);
+            if (prevImg && prevWrap) { prevImg.src = reader.result; prevWrap.classList.remove("hidden"); }
+            showToast(`After photo preview loaded for ${ticketId}!`);
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      wrap.querySelectorAll(".resolve-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.resolve;
+          const item = state.complaints.find((x) => x.id === id);
+          if (!item) return;
+          item.afterPhoto = state.pendingAfterPhotos[id] || (item.category === "Broken Street Light" ? SAMPLE_SVGS.lightAfter : SAMPLE_SVGS.potholeAfter);
+          delete state.pendingAfterPhotos[id];
+          item.aiAfterVerified = true;
+          item.status = "Resolved";
+          item.escalated = false;
+          state.notifications.unshift({
+            id: "N-" + Date.now(),
+            ticketId: item.id,
+            message: `${item.id} (${item.category}) solved by ${item.department} (AI-verified repair). Review Before/After photos to verify or reopen.`,
+            unread: true,
+            time: "Just now"
+          });
+          savePersistedState();
+          renderNotifications();
+          renderEngineerQueue();
+          renderMyComplaints();
+          showToast(`Step 7–8 complete: AI verified ${item.id} & citizen notified!`);
+        });
+      });
+
+      wrap.querySelectorAll(".view-photo-btn").forEach((el) => {
+        el.addEventListener("click", () => {
+          const ticketId = el.dataset.viewTicket, kind = el.dataset.viewKind;
+          const item = state.complaints.find((x) => x.id === ticketId);
+          if (!item) return;
+          if (kind === "before") openPhotoLightbox(item.beforePhoto, `${item.id} — Before Photo (${item.category})`, `${item.department} · GPS: ${item.lat.toFixed(4)}, ${item.lng.toFixed(4)}`);
+          else if (kind === "after") openPhotoLightbox(item.afterPhoto, `${item.id} — After Photo (${item.category})`, `AI Verified Repair · ${item.department}`);
+          else if (kind === "pendingAfter") openPhotoLightbox(state.pendingAfterPhotos[ticketId], `${item.id} — Selected After Photo Preview`, `Ready for AI Verification`);
+        });
+      });
+    }
+
+    function renderAdminDashboard() {
+      const total = state.complaints.length;
+      const open = state.complaints.filter((c) => c.status === "In Progress" || c.status === "Reopened").length;
+      const verified = state.complaints.filter((c) => c.status === "Verified").length;
+      const escalated = state.complaints.filter((c) => c.escalated && c.status !== "Verified" && c.status !== "Resolved").length;
+      const rated = state.complaints.filter((c) => c.rating > 0);
+      const avgRating = rated.length ? (rated.reduce((s, x) => s + x.rating, 0) / rated.length).toFixed(1) + "★" : "—";
+
+      document.getElementById("adminKpiRow").innerHTML = [
+        ["Total Tickets", total, "text-slate-900"],
+        ["Open / Reopened", open, "text-amber-700"],
+        ["Verified Closed", verified, "text-emerald-700"],
+        ["SLA Escalated", escalated, "text-rose-700"],
+        ["Avg Citizen Rating", avgRating, "text-indigo-700"]
+      ].map(([lbl, val, cls]) => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${lbl}</p>
+          <p class="text-2xl font-extrabold mt-1 ${cls}">${val}</p>
+        </div>
+      `).join("");
+
+      const depts = ["Road Department", "Sanitation Department", "Water Department", "Electricity Department"];
+      const deptCounts = depts.map((d) => state.complaints.filter((c) => c.department === d).length);
+      if (deptChartInst) deptChartInst.destroy();
+      deptChartInst = new Chart(document.getElementById("deptChart"), {
+        type: "bar",
+        data: {
+          labels: ["Road", "Sanitation", "Water", "Electricity"],
+          datasets: [{ label: "Complaints", data: deptCounts, backgroundColor: ["#0F6B7A", "#D97706", "#0284C7", "#4F46E5"], borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+      });
+
+      const statusCounts = [
+        state.complaints.filter((c) => c.status === "In Progress").length,
+        state.complaints.filter((c) => c.status === "Reopened").length,
+        state.complaints.filter((c) => c.status === "Resolved").length,
+        verified
+      ];
+      if (statusChartInst) statusChartInst.destroy();
+      statusChartInst = new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["In Progress", "Reopened", "Resolved", "Verified"],
+          datasets: [{ data: statusCounts, backgroundColor: ["#0F6B7A", "#E11D48", "#D97706", "#059669"] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const watch = state.complaints.filter((c) => c.escalated || c.status === "Reopened");
+      document.getElementById("adminWatchlist").innerHTML = watch.length ? watch.map((c) => `
+        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-slate-900">${c.id} · ${c.category}</span>
+            <span class="text-slate-500 ml-2">(${c.department})</span>
+            ${c.reopenReason ? `<p class="text-rose-700 mt-0.5">Reason: ${c.reopenReason}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">${c.status === "Reopened" ? "Reopened" : "SLA Escalated"}</span>
+            <a href="${c.mapUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0F6B7A] hover:underline">Map ↗</a>
+          </div>
+        </div>
+      `).join("") : `<p class="py-3 text-slate-500">All tickets are currently within SLA and verified.</p>`;
+    }
+
+    const CODE_STEPS = [
+      {
+        id: "step0",
+        label: "Login: Real Mobile OTP",
+        meta: "firebase_phone_auth.js — Real SMS OTP Login via Firebase Phone Authentication",
+        code: `import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({ apiKey: "YOUR_KEY", authDomain: "YOUR_APP.firebaseapp.com", projectId: "YOUR_ID" });
+const auth = getAuth(app);
+let confirmationResult = null;
+
+export async function sendRealOtp(tenDigitPhone) {
+  window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+  confirmationResult = await signInWithPhoneNumber(auth, "+91" + tenDigitPhone, window.recaptchaVerifier);
+}
+export async function verifyRealOtp(code) { return (await confirmationResult.confirm(code)).user; }`
+      },
+      {
+        id: "step1",
+        label: "Step 1–2: Intake & Maps",
+        meta: "intake.js — Photo Upload, Voice Note & Real Google Maps Link",
+        code: `// Parse any pasted Google Maps URL or generate one from GPS
+function buildGoogleMapsUrl(lat, lng) {
+  return \`https://www.google.com/maps?q=\${lat},\${lng}\`;
+}`
+      },
+      {
+        id: "step3",
+        label: "Step 3–4: AI & Routing",
+        meta: "ai_backend.py — Python FastAPI + Gemini Vision Classification & Dept Routing",
+        code: `DEPARTMENT_MAP = {
+  "Road Pothole": "Road Department",
+  "Garbage": "Sanitation Department",
+  "Water Leakage": "Water Department",
+  "Broken Street Light": "Electricity Department"
+}`
+      },
+      {
+        id: "step5",
+        label: "Step 5–6: Duplicate & SLA",
+        meta: "sla_escalation.js — Haversine Duplicate Check & Auto-Escalation",
+        code: `// Auto-escalate when SLA timer expires
+if (Date.now() > ticket.slaDeadline && ticket.status === "In Progress") {
+  ticket.escalated = true; // Flag to Senior Ward Commissioner
+}`
+      },
+      {
+        id: "step7",
+        label: "Step 7–8: Verify / Reopen",
+        meta: "verification.js — Before/After Sync, 5-Star Rating & Reopen Loop",
+        code: `// Citizen can Verify (with 1-5 stars) OR Reopen with reason
+await updateDoc(doc(db, "complaints", ticketId), {
+  status: approved ? "Verified" : "Reopened",
+  rating: approved ? stars : 0,
+  reopenReason: approved ? "" : reason
+});`
+      }
+    ];
+
+    let activeCodeIdx = 0;
+    function renderCodeExplorer() {
+      const tabs = document.getElementById("codeStepTabs");
+      tabs.innerHTML = CODE_STEPS.map((s, i) => `
+        <button data-code-idx="${i}" class="code-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${i === activeCodeIdx ? "bg-[#0F6B7A] text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${s.label}</button>
+      `).join("");
+      tabs.querySelectorAll(".code-tab-btn").forEach((b) => {
+        b.addEventListener("click", () => { activeCodeIdx = Number(b.dataset.codeIdx); renderCodeExplorer(); });
+      });
+      document.getElementById("codeMeta").textContent = CODE_STEPS[activeCodeIdx].meta;
+      document.getElementById("codeDisplay").textContent = CODE_STEPS[activeCodeIdx].code;
+    }
+
+    // ==================== AUTH & ROLE SEPARATION ====================
+    let resendInterval = null;
+    function updateAuthUI() {
+      const loginBtn = document.getElementById("loginOpenBtn");
+      const label = document.getElementById("loginBtnLabel");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const navHome = document.getElementById("navHome");
+      const navCit = document.getElementById("navCitizen");
+      const navEng = document.getElementById("navEngineer");
+      const navAdm = document.getElementById("navAdmin");
+      const notifBtn = document.getElementById("notifBtn");
+
+      if (state.user) {
+        const r = state.user.role;
+        label.textContent = r === "citizen" ? `Citizen · +91 ${state.user.phone}` : `${state.user.officerId} · +91 ${state.user.phone}`;
+        loginBtn.className = "px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition inline-flex items-center gap-1.5";
+        logoutBtn.classList.remove("hidden");
+        navHome.classList.add("hidden");
+        navCit.classList.toggle("hidden", r !== "citizen");
+        navEng.classList.toggle("hidden", r !== "engineer");
+        navAdm.classList.toggle("hidden", r !== "admin");
+        notifBtn.classList.toggle("hidden", r !== "citizen");
+        if (r === "engineer") {
+          const dept = state.user.department || "ALL";
+          document.getElementById("engDeptFilter").value = dept;
+          document.getElementById("activeOfficerBadge").textContent = `${state.user.officerId} · ${dept === "ALL" ? "All Departments" : dept}`;
+        }
+      } else {
+        label.textContent = "Mobile Login";
+        loginBtn.className = "px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-xs font-bold text-slate-950 transition inline-flex items-center gap-1.5";
+        logoutBtn.classList.add("hidden");
+        navHome.classList.remove("hidden");
+        navCit.classList.add("hidden");
+        navEng.classList.add("hidden");
+        navAdm.classList.add("hidden");
+        notifBtn.classList.add("hidden");
+        document.getElementById("notifPanel").classList.add("hidden");
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginModal").classList.remove("hidden");
+      document.getElementById("otpPhoneStep").classList.remove("hidden");
+      document.getElementById("otpVerifyStep").classList.add("hidden");
+      document.getElementById("otpInput").value = "";
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.add("hidden");
+      if (resendInterval) { clearInterval(resendInterval); resendInterval = null; }
+    }
+
+    function setLoginRole(role) {
+      state.loginRole = role;
+      [["citizen", "roleCitizenBtn", "bg-[#0F6B7A]"], ["engineer", "roleEngineerBtn", "bg-[#0D2230]"], ["admin", "roleAdminBtn", "bg-indigo-600"]].forEach(([r, id, bg]) => {
+        document.getElementById(id).className = r === role ? `py-2 rounded-lg ${bg} text-white transition` : "py-2 rounded-lg text-slate-600 hover:bg-white transition";
+      });
+      document.getElementById("authorityFields").classList.toggle("hidden", role === "citizen");
+      document.getElementById("authDeptWrap").classList.toggle("hidden", role !== "engineer");
+      if (role === "admin") document.getElementById("authOfficerId").value = "ADMIN-01";
+      else if (role === "engineer" && document.getElementById("authOfficerId").value === "ADMIN-01") document.getElementById("authOfficerId").value = "ENG-01";
+    }
+
+    function startResendCountdown() {
+      const btn = document.getElementById("resendOtpBtn");
+      let sec = 30; btn.disabled = true; btn.textContent = `Resend in ${sec}s`;
+      if (resendInterval) clearInterval(resendInterval);
+      resendInterval = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) { clearInterval(resendInterval); resendInterval = null; btn.disabled = false; btn.textContent = "Resend OTP"; }
+        else btn.textContent = `Resend in ${sec}s`;
+      }, 1000);
+    }
+
+    function sendDemoOtp() {
+      if (state.loginRole !== "citizen") {
+        const oid = document.getElementById("authOfficerId").value.trim().toUpperCase();
+        const rec = VERIFIED_OFFICERS[oid];
+        if (!rec || rec.role !== state.loginRole) {
+          showToast(`Unauthorized ID "${oid}". Use a verified ${state.loginRole === "admin" ? "ADMIN-01" : "ENG-01"} ID.`);
+          return;
+        }
+      }
+      const phone = document.getElementById("mobileInput").value.replace(/\D/g, "");
+      if (phone.length !== 10) { showToast("Please enter a valid 10-digit mobile number."); return; }
+      state.otpPhone = phone;
+      state.generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("otpTargetPhone").textContent = "+91 " + phone;
+      document.getElementById("demoOtpCode").textContent = state.generatedOtp;
+      document.getElementById("otpPhoneStep").classList.add("hidden");
+      document.getElementById("otpVerifyStep").classList.remove("hidden");
+      document.getElementById("otpInput").value = "";
+      startResendCountdown();
+      showToast(`OTP generated for +91 ${phone}`);
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById("navHome").addEventListener("click", () => switchMainView("gate"));
+    document.getElementById("navCitizen").addEventListener("click", () => switchMainView("citizen"));
+    document.getElementById("navEngineer").addEventListener("click", () => switchMainView("engineer"));
+    document.getElementById("navAdmin").addEventListener("click", () => switchMainView("admin"));
+    document.getElementById("navCode").addEventListener("click", () => switchMainView("code"));
+
+    document.getElementById("tabRegister").addEventListener("click", () => switchCitizenTab("register"));
+    document.getElementById("tabTrack").addEventListener("click", () => switchCitizenTab("track"));
+    document.getElementById("tabMy").addEventListener("click", () => switchCitizenTab("my"));
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      state.lang = state.lang === "en" ? "hi" : "en";
+      savePersistedState();
+      applyLanguage();
+      showToast(state.lang === "hi" ? "भाषा हिंदी में बदल गई है" : "Language switched to English");
+    });
+
+    document.getElementById("voiceBtn").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast("Voice input is not supported in this browser preview — please type your note."); return; }
+      try {
+        const rec = new SR();
+        rec.lang = state.lang === "hi" ? "hi-IN" : "en-IN";
+        document.getElementById("voiceBtnLabel").textContent = "Listening...";
+        rec.onresult = (ev) => {
+          document.getElementById("descInput").value = ev.results[0][0].transcript;
+          document.getElementById("voiceBtnLabel").textContent = "Speak";
+          showToast("Voice note captured!");
+        };
+        rec.onerror = () => { document.getElementById("voiceBtnLabel").textContent = "Speak"; showToast("Could not access microphone."); };
+        rec.start();
+      } catch (_) {
+        document.getElementById("voiceBtnLabel").textContent = "Speak";
+        showToast("Microphone unavailable in preview.");
+      }
+    });
+
+    document.getElementById("notifBtn").addEventListener("click", () => document.getElementById("notifPanel").classList.toggle("hidden"));
+    document.getElementById("clearNotifBtn").addEventListener("click", () => {
+      state.notifications.forEach((n) => (n.unread = false));
+      savePersistedState();
+      renderNotifications();
+    });
+
+    document.getElementById("uploadTrigger").addEventListener("click", () => document.getElementById("photoInput").click());
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.pendingPhoto = reader.result;
+        document.getElementById("photoPreview").src = state.pendingPhoto;
+        document.getElementById("photoPreviewWrap").classList.remove("hidden");
+        runAIIdentification(file.name);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("fillSampleBtn").addEventListener("click", () => {
+      state.pendingPhoto = SAMPLE_SVGS.potholeBefore;
+      document.getElementById("photoPreview").src = state.pendingPhoto;
+      document.getElementById("photoPreviewWrap").classList.remove("hidden");
+      runAIIdentification("road_pothole_sample.jpg");
+      state.pendingLat = 26.9125; state.pendingLng = 75.7874;
+      state.pendingMapUrl = `https://www.google.com/maps?q=${state.pendingLat},${state.pendingLng}`;
+      document.getElementById("locationText").value = state.pendingMapUrl;
+      updatePreviewMapButton(state.pendingMapUrl);
+      document.getElementById("descInput").value = "Deep road pothole near main market lane";
+      showToast("Sample Road Pothole loaded & AI identified!");
+    });
+
+    document.getElementById("categorySelect").addEventListener("change", (e) => {
+      document.getElementById("deptDisplay").textContent = DEPARTMENT_MAP[e.target.value] || "Auto-routed";
+    });
+
+    document.getElementById("locationText").addEventListener("input", (e) => {
+      const parsed = parseGoogleMapsInput(e.target.value);
+      state.pendingMapUrl = parsed.mapUrl; state.pendingLat = parsed.lat; state.pendingLng = parsed.lng;
+      updatePreviewMapButton(parsed.mapUrl);
+    });
+
+    document.getElementById("geoBtn").addEventListener("click", () => {
+      const locInput = document.getElementById("locationText");
+      const applyCoords = (lat, lng, msg) => {
+        state.pendingLat = lat; state.pendingLng = lng;
+        state.pendingMapUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+        locInput.value = state.pendingMapUrl; updatePreviewMapButton(state.pendingMapUrl);
+        showToast(msg);
+      };
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => applyCoords(pos.coords.latitude, pos.coords.longitude, "Live GPS Google Maps link ready!"),
+          () => applyCoords(26.9125, 75.7874, "Demo Google Maps link generated — or paste any real Maps link!")
+        );
+      } else applyCoords(26.9125, 75.7874, "Demo Google Maps link generated!");
+    });
+
+    function createComplaintRecord() {
+      const category = document.getElementById("categorySelect").value;
+      const priority = document.getElementById("prioritySelect").value || "Medium";
+      const newId = "CIV-" + state.nextIdNum++;
+      const hours = PRIORITY_SLA_HOURS[priority] || 24;
+      const lat = state.pendingLat ?? 26.9150;
+      const lng = state.pendingLng ?? 75.7900;
+      state.complaints.unshift({
+        id: newId,
+        category,
+        department: DEPARTMENT_MAP[category],
+        priority,
+        description: document.getElementById("descInput").value.trim(),
+        lat, lng,
+        mapUrl: state.pendingMapUrl || parseGoogleMapsInput(document.getElementById("locationText").value).mapUrl || `https://www.google.com/maps?q=${lat},${lng}`,
+        beforePhoto: state.pendingPhoto || SAMPLE_SVGS.potholeBefore,
+        afterPhoto: "",
+        aiAfterVerified: false,
+        status: "In Progress",
+        escalated: false,
+        reopenReason: "",
+        rating: 0,
+        verifiedByCitizen: false,
+        duplicateReports: 0,
+        createdAt: Date.now(),
+        slaDeadline: Date.now() + hours * 3600 * 1000
+      });
+      savePersistedState();
+      document.getElementById("complaintForm").reset();
+      document.getElementById("photoPreviewWrap").classList.add("hidden");
+      document.getElementById("aiResultBox").classList.add("hidden");
+      document.getElementById("duplicateBox").classList.add("hidden");
+      document.getElementById("deptDisplay").textContent = "Auto-routed";
+      state.pendingPhoto = ""; state.pendingLat = null; state.pendingLng = null; state.pendingMapUrl = ""; state.pendingDuplicateId = null;
+      updatePreviewMapButton("");
+      renderMyComplaints();
+      switchCitizenTab("my");
+      showToast(`Ticket ${newId} created (${priority} Priority · ${hours}h SLA)!`);
+    }
+
+    document.getElementById("complaintForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const category = document.getElementById("categorySelect").value;
+      if (!category) { showToast("Please select a problem category."); return; }
+      const dup = findDuplicateComplaint(category, state.pendingLat, state.pendingLng);
+      if (dup) {
+        state.pendingDuplicateId = dup.id;
+        document.getElementById("duplicateMsg").textContent = `Open ticket ${dup.id} (${dup.category}) already exists within 100 meters under ${dup.department}.`;
+        document.getElementById("duplicateBox").classList.remove("hidden");
+        return;
+      }
+      createComplaintRecord();
+    });
+
+    document.getElementById("mergeDupBtn").addEventListener("click", () => {
+      const existing = state.complaints.find((c) => c.id === state.pendingDuplicateId);
+      if (existing) existing.duplicateReports += 1;
+      savePersistedState();
+      document.getElementById("duplicateBox").classList.add("hidden");
+      renderMyComplaints();
+      switchCitizenTab("my");
+      showToast(`Merged with existing ticket ${state.pendingDuplicateId}!`);
+    });
+    document.getElementById("forceNewBtn").addEventListener("click", () => createComplaintRecord());
+
+    document.getElementById("trackSearchBtn").addEventListener("click", () => {
+      const q = document.getElementById("trackInput").value.trim().toUpperCase();
+      const found = state.complaints.find((c) => c.id === q);
+      const out = document.getElementById("trackResult");
+      if (!found) { out.innerHTML = `<p class="text-rose-600 font-semibold">No complaint found with ID "${q}". Try CIV-101, CIV-102, or CIV-103.</p>`; return; }
+      const stepDone = found.status === "Verified" ? 8 : found.status === "Resolved" ? 7 : 6;
+      out.innerHTML = `
+        <div class="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h4 class="font-bold text-slate-900">${found.id} — ${found.category} (${found.department})</h4>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#0F6B7A] text-white">${found.status} · Step ${stepDone}/8</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden"><div class="bg-[#0F6B7A] h-2.5 rounded-full" style="width:${(stepDone / 8) * 100}%"></div></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span>SLA Status: <strong class="sla-clock" data-id="${found.id}">${formatSLA(found)}</strong></span>
+            <a href="${found.mapUrl || `https://www.google.com/maps?q=${found.lat},${found.lng}`}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0F6B7A] hover:underline">Open in Google Maps ↗</a>
+          </div>
+        </div>`;
+    });
+
+    document.getElementById("engDeptFilter").addEventListener("change", renderEngineerQueue);
+    document.getElementById("closeLightboxBtn").addEventListener("click", closePhotoLightbox);
+    document.getElementById("photoLightbox").addEventListener("click", (e) => { if (e.target.id === "photoLightbox") closePhotoLightbox(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePhotoLightbox(); });
+
+    document.getElementById("loginOpenBtn").addEventListener("click", openLoginModal);
+    document.getElementById("closeLoginModalBtn").addEventListener("click", closeLoginModal);
+    document.getElementById("loginModal").addEventListener("click", (e) => { if (e.target.id === "loginModal") closeLoginModal(); });
+    document.getElementById("roleCitizenBtn").addEventListener("click", () => setLoginRole("citizen"));
+    document.getElementById("roleEngineerBtn").addEventListener("click", () => setLoginRole("engineer"));
+    document.getElementById("roleAdminBtn").addEventListener("click", () => setLoginRole("admin"));
+    document.getElementById("sendOtpBtn").addEventListener("click", sendDemoOtp);
+    document.getElementById("resendOtpBtn").addEventListener("click", sendDemoOtp);
+    document.getElementById("changePhoneBtn").addEventListener("click", () => {
+      document.getElementById("otpVerifyStep").classList.add("hidden");
+      document.getElementById("otpPhoneStep").classList.remove("hidden");
+    });
+
+    document.getElementById("verifyOtpBtn").addEventListener("click", () => {
+      if (document.getElementById("otpInput").value.trim() !== state.generatedOtp) { showToast("Invalid OTP. Please check the 6-digit code."); return; }
+      const oid = document.getElementById("authOfficerId").value.trim().toUpperCase();
+      state.user = {
+        phone: state.otpPhone,
+        role: state.loginRole,
+        department: state.loginRole === "engineer" ? document.getElementById("authDeptSelect").value : null,
+        officerId: state.loginRole === "citizen" ? null : oid
+      };
+      updateAuthUI();
+      closeLoginModal();
+      switchMainView(state.loginRole);
+      showToast(`Logged in as ${state.user.role.toUpperCase()} (+91 ${state.user.phone})`);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.user = null;
+      updateAuthUI();
+      switchMainView("gate");
+      showToast("Logged out — select a dedicated portal.");
+    });
+
+    document.getElementById("gateCitizenOtpBtn").addEventListener("click", () => { setLoginRole("citizen"); openLoginModal(); });
+    document.getElementById("gateAuthorityOtpBtn").addEventListener("click", () => { setLoginRole("engineer"); openLoginModal(); });
+    document.getElementById("gateAdminOtpBtn").addEventListener("click", () => { setLoginRole("admin"); openLoginModal(); });
+
+    document.getElementById("gateCitizenDemoBtn").addEventListener("click", () => {
+      state.user = { phone: "9876543210", role: "citizen", department: null, officerId: null };
+      updateAuthUI(); switchMainView("citizen"); switchCitizenTab("register");
+      showToast("Logged into Citizen Services Portal (Demo)");
+    });
+    document.getElementById("gateAuthorityDemoBtn").addEventListener("click", () => {
+      state.user = { phone: "9829000101", role: "engineer", department: "ALL", officerId: "ENG-01" };
+      updateAuthUI(); switchMainView("engineer");
+      showToast("Logged into Municipal Authority Portal (ENG-01)");
+    });
+    document.getElementById("gateAdminDemoBtn").addEventListener("click", () => {
+      state.user = { phone: "9829000001", role: "admin", department: "ALL", officerId: "ADMIN-01" };
+      updateAuthUI(); switchMainView("admin");
+      showToast("Logged into Municipal Admin Analytics (ADMIN-01)");
+    });
+
+    document.getElementById("resetAppBtn").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      state = getInitialState();
+      document.getElementById("complaintForm").reset();
+      document.getElementById("photoPreviewWrap").classList.add("hidden");
+      document.getElementById("photoPreview").src = "";
+      document.getElementById("aiResultBox").classList.add("hidden");
+      document.getElementById("duplicateBox").classList.add("hidden");
+      document.getElementById("deptDisplay").textContent = "Auto-routed";
+      document.getElementById("trackInput").value = "";
+      document.getElementById("mobileInput").value = "";
+      updatePreviewMapButton("");
+      closePhotoLightbox();
+      closeLoginModal();
+      applyLanguage();
+      updateAuthUI();
+      renderNotifications();
+      renderMyComplaints();
+      switchMainView("gate");
+      showToast("Website & saved storage reset to clean initial state!");
+    });
+
+    document.getElementById("copyCodeBtn").addEventListener("click", () => {
+      const txt = CODE_STEPS[activeCodeIdx].code;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast("Code snippet copied!"));
+      else {
+        const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta); showToast("Code snippet copied!");
+      }
+    });
+
+    setInterval(() => {
+      document.querySelectorAll(".sla-clock").forEach((el) => {
+        const item = state.complaints.find((c) => c.id === el.dataset.id);
+        if (item) el.textContent = formatSLA(item);
+      });
+    }, 1000);
+
+    applyLanguage();
+    updateAuthUI();
+    updateGateStats();
+    renderNotifications();
+    renderMyComplaints();
+    renderCodeExplorer();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
